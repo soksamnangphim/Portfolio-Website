@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Pages Deployment Guide</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111a34;
+      --text: #e9eef8;
+      --muted: #9cb4d0;
+      --accent: #5a8dee;
+      --accent-2: #e75d5d;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, rgba(90, 141, 238, 0.18), transparent 18%),
+        radial-gradient(circle at bottom right, rgba(231, 93, 93, 0.14), transparent 18%),
+        linear-gradient(180deg, #08101d 0%, #0b1220 100%);
+    }
+
+    .page-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    header {
+      display: grid;
+      gap: 20px;
+      margin-bottom: 32px;
+      padding: 28px 32px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: rgba(16, 24, 40, 0.9);
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 3vw, 3.1rem);
+      letter-spacing: -0.04em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1fr 320px;
+    }
+
+    .main-card,
+    .sidebar-card {
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: rgba(11, 17, 32, 0.98);
+      box-shadow: var(--shadow);
+    }
+
+    .main-card {
+      padding: 30px;
+    }
+
+    .sidebar-card {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .section-title {
+      display: inline-flex;
+      gap: 0.7rem;
+      align-items: center;
+      margin-bottom: 20px;
+      color: var(--accent);
+      text-transform: uppercase;
+      font-size: 0.95rem;
+      letter-spacing: 0.18em;
+      font-weight: 700;
+    }
+
+    .card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 24px;
+      background: rgba(14, 21, 40, 0.95);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .code-block {
+      position: relative;
+      margin: 0;
+      padding: 18px 18px 18px 1rem;
+      background: rgba(15, 22, 40, 0.98);
+      border-radius: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #dbeafe;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .code-block::before {
+      content: 'bash';
+      position: absolute;
+      top: 12px;
+      right: 18px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button.action {
+      border: none;
+      border-radius: 999px;
+      padding: 0.9rem 1.35rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), #2f67d6);
+      box-shadow: 0 18px 40px rgba(48, 103, 220, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    button.action:hover {
+      transform: translateY(-2px);
+    }
+
+    button.warning {
+      background: linear-gradient(135deg, #e75d5d, #ff7a7a);
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      background: rgba(90, 141, 238, 0.16);
+      color: var(--accent);
+    }
+
+    .warning-box {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(231, 93, 93, 0.22);
+      background: rgba(231, 93, 93, 0.1);
+      color: #ffe3e3;
+    }
+
+    .warning-box strong {
+      color: #ffd6d6;
+    }
+
+    .status {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .sidebar-card li {
+      margin-bottom: 12px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .sidebar-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: white;
+    }
+
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header>
+      <div class="section-title">GitHub Pages Deployment</div>
+      <h1>Deploy your Vue portfolio with GitHub Pages</h1>
+      <p>Follow this interactive guide to install gh-pages, configure package.json, push your code to GitHub, and deploy a production-ready site that matches your local project.</p>
+    </header>
+
+    <div class="grid">
+      <div class="main-card">
+        <div class="card">
+          <h2>Step 1: Install gh-pages</h2>
+          <p>Install the deployment helper package so you can publish your built app directly to GitHub Pages.</p>
+          <pre class="code-block" id="code1">npm install --save-dev gh-pages</pre>
+          <div class="button-row">
+            <button class="action" data-copy-target="code1">Copy code</button>
+            <button class="action" data-run="npm install --save-dev gh-pages">Run command</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Step 2: Configure package.json</h2>
+          <p>Add the homepage field and deployment scripts so GitHub Pages can serve your app from the correct URL.</p>
+          <pre class="code-block" id="code2">{
+  "homepage": "https://yonyen-sys.github.io/Portfolio-Website",
+  "scripts": {
+    "build": "vue-cli-service build",
+    "deploy": "npm run build && npx gh-pages -d dist"
+  }
+}</pre>
+          <div class="button-row">
+            <button class="action" data-copy-target="code2">Copy code</button>
+            <button class="action" data-run="npm install --save-dev gh-pages">Run command</button>
+          </div>
+          <p class="status">If your repo name changes, update <code>homepage</code> accordingly.</p>
+        </div>
+
+        <div class="card">
+          <h2>Step 3: Push code to GitHub</h2>
+          <p>Push your local commit to the GitHub repository. This is also required for any GitHub Actions workflow to trigger from <code>master</code>.</p>
+          <pre class="code-block" id="code3">git remote add origin https://github.com/yonyen-sys/Portfolio-Website.git
+git branch -M master
+git push -u origin master</pre>
+          <div class="button-row">
+            <button class="action" data-copy-target="code3">Copy code</button>
+            <button class="action" data-run="git push -u origin master">Run command</button>
+          </div>
+          <div class="warning-box">
+            <strong>Warning:</strong> If your repository already has another remote named <code>origin</code>, use <code>git remote set-url origin &lt;url&gt;</code> instead.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Step 4: Deploy and enable GitHub Pages</h2>
+          <p>Build your app and publish the production files to the <code>gh-pages</code> branch.</p>
+          <pre class="code-block" id="code4">npm run deploy</pre>
+          <div class="button-row">
+            <button class="action" data-copy-target="code4">Copy code</button>
+            <button class="action" data-run="npm run deploy">Run command</button>
+          </div>
+          <div class="warning-box">
+            <strong>Warning:</strong> If the page appears blank, make sure your <code>homepage</code> path is correct and that your app is using relative asset paths.</div>
+        </div>
+
+        <div class="card">
+          <h2>Extra tip: Confirm the site URL</h2>
+          <p>Check your deployed site with the repository URL and the <code>gh-pages</code> path.</p>
+          <p class="status">Example: <strong>https://yonyen-sys.github.io/Portfolio-Website/</strong></p>
+        </div>
+      </div>
+
+      <aside class="sidebar-card">
+        <div>
+          <span class="badge">Pro Tip</span>
+          <p>Always use <code>./</code> in <code>publicPath</code> for GitHub Pages when your app is served from a subfolder, especially with Vue CLI.</p>
+        </div>
+
+        <div>
+          <span class="badge">Warning</span>
+          <p>If you use Vue Router in history mode, GitHub Pages must redirect all requests to <code>index.html</code>; otherwise your pages may show 404 errors or blank screens.</p>
+        </div>
+
+        <div>
+          <span class="badge">Note</span>
+          <p>You can also deploy from <code>master</code> with GitHub Actions by updating your workflow to listen on <code>master</code> instead of <code>main</code>.</p>
+        </div>
+
+        <div>
+          <span class="badge">Checklist</span>
+          <ul>
+            <li>Installed <code>gh-pages</code></li>
+            <li>Added <code>homepage</code> to <code>package.json</code></li>
+            <li>Pushed code to GitHub</li>
+            <li>Ran <code>npm run deploy</code></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('button.action').forEach(button => {
+      button.addEventListener('click', async () => {
+        const targetId = button.getAttribute('data-copy-target');
+        const command = button.getAttribute('data-run');
+
+        if (targetId) {
+          const code = document.getElementById(targetId).innerText.trim();
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied!';
+            setTimeout(() => button.textContent = 'Copy code', 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            setTimeout(() => button.textContent = 'Copy code', 1500);
+          }
+        } else if (command) {
+          const payload = `Copy and run the command in your terminal:\n\n${command}`;
+          alert(payload);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
